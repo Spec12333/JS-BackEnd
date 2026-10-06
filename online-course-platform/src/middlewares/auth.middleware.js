@@ -1,25 +1,53 @@
-const { generateToken, verifyToken } = require("../utils/jwt");
+const { verifyToken } = require("../utils/jwt");
+const { User } = require("../models");
+const AppError = require("../utils/AppError");
+const AUTH_ERRORS = require("../constants/errors/auth.errors");
 
-const authentication = (req, res, next) => {
+const authentication = async (req, res, next) => {
   const header = req.headers.authorization;
-  if (!header) {
-    return res.status(401).json({ error: "Json token is required" });
+
+  if (!header || !header.startsWith("Bearer ")) {
+    const { message, statusCode } = AUTH_ERRORS.TOKEN_MISSING;
+    return next(new AppError(message, statusCode));
   }
 
   const token = header.split(" ")[1];
 
+  let payload;
   try {
-    req.user = verifyToken(token);
+    payload = verifyToken(token);
+  } catch (err) {
+    const error =
+      err.name === "TokenExpiredError"
+        ? AUTH_ERRORS.TOKEN_EXPIRED
+        : AUTH_ERRORS.TOKEN_INVALID;
+    return next(new AppError(error.message, error.statusCode));
+  }
+
+  try {
+    const user = await User.findByPk(payload.id);
+
+    if (!user) {
+      const { message, statusCode } = AUTH_ERRORS.TOKEN_INVALID;
+      return next(new AppError(message, statusCode));
+    }
+
+    req.user = user;
     next();
-  } catch {
-    return res.status(401).json({ error: "Invalid Token" });
+  } catch (err) {
+    next(err);
   }
 };
 
-const authorization = (...ROLES) => {
+const authorization = (...allowedRoles) => {
   return (req, res, next) => {
-    if (!ROLES.includes(req.user.role)) {
-      return res.status(403).json({ error: "Forbidden" });
+    if (!req.user) {
+      const { message, statusCode } = AUTH_ERRORS.TOKEN_MISSING;
+      return next(new AppError(message, statusCode));
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      const { message, statusCode } = AUTH_ERRORS.FORBIDDEN;
+      return next(new AppError(message, statusCode));
     }
     next();
   };
