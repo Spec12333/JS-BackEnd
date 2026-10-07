@@ -9,8 +9,8 @@ const AUTH_ERRORS = require("../constants/errors/auth.errors");
 const register = async (data) => {
   const { fullName, email, password } = data;
 
-  if (password.length < 6) {
-    throw new Error("Your password length should be at least 6 characters");
+  if (!password || password.length < 6) {
+    throw new AppError("Password must be at least 6 characters", 400);
   }
 
   const existingUser = await User.findOne({
@@ -26,24 +26,26 @@ const register = async (data) => {
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  const newUser = {
+  const newUser = await User.create({
     fullName: fullName,
     email: email,
     password: hashedPassword,
     role: ROLES.STUDENT,
-  };
+  });
 
   const userData = newUser.toJSON();
 
   delete userData.password;
 
-  return userData;
+  const token = generateToken(newUser);
+
+  return { user: userData, token };
 };
 
 const login = async (data) => {
   const { email, password } = data;
 
-  const userExists = await User.findOne({
+  const userExists = await User.scope("withPassword").findOne({
     where: {
       email,
     },
@@ -61,16 +63,13 @@ const login = async (data) => {
     throw new AppError(message, statusCode);
   }
 
-  const token = generateToken({
-    id: userExists.id,
-    role: userExists.role,
-  });
+  const token = generateToken(userExists);
 
   const userData = userExists.toJSON();
 
-  delete userExists.password;
+  delete userData.password;
 
-  return userData;
+  return { user: userData, token };
 };
 
 module.exports = { register, login };

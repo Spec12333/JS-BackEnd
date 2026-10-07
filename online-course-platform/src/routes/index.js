@@ -1,13 +1,7 @@
-const AuthRoute = require("./auth.routes");
-const CourseRoute = require("./course.routes");
-const EnrollmentRoute = require("./enrollment.routes");
-const LessonRoute = require("./lesson.routes");
-const UserRoute = require("./user.routes");
-
-module.exports = {
-  AuthRoute,
-  CourseRoute,
-  EnrollmentRoute,
-  LessonRoute,
-  UserRoute,
-};
+const router = require("express").Router();
+router.use("/auth", require("./auth.routes"));
+router.use("/users", require("./user.routes"));
+router.use("/courses", require("./course.routes"));
+router.use("/lessons", require("./lesson.routes"));
+router.use("/enrollments", require("./enrollment.routes"));
+module.exports = router;
