@@ -22,7 +22,7 @@ const changeRole = asyncHandler(async (req, res) => {
 
 const deleteUser = asyncHandler(async (req, res) => {
   const result = await userService.deleteUser(req.params.id, req.user);
-  res.status(204).json({ success: true });
+  res.status(200).json({ success: true, message: "User deleted" });
 });
 
 module.exports = { listAllUsers, showUser, changeRole, deleteUser };
