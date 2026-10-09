@@ -1,7 +1,7 @@
 const ROLES = require("../constants/roles");
 const { User, Course } = require("../models");
-const USER_ERRORS = require("../constants/errors/user.errors");
 const AppError = require("../utils/AppError");
+const USER_ERRORS = require("../constants/errors/user.errors");
 
 const listAllUsers = async (role) => {
   const where = {};

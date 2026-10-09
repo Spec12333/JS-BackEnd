@@ -1,6 +1,6 @@
-const { verifyToken } = require("../utils/jwt");
 const { User } = require("../models");
 const AppError = require("../utils/AppError");
+const { verifyToken } = require("../utils/jwt");
 const AUTH_ERRORS = require("../constants/errors/auth.errors");
 
 const authentication = async (req, res, next) => {

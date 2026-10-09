@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const ROLES = require('../constants/roles');
 const courseController = require('../controllers/course.controller');
 const { authorization, authentication } = require('../middlewares/auth.middleware');
-const ROLES = require('../constants/roles');
 
 router.get('/', courseController.showAllCourses);
 router.get('/my', authentication, authorization(ROLES.INSTRUCTOR), courseController.ownCourses);

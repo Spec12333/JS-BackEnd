@@ -1,7 +1,14 @@
 const router = require("express").Router();
-router.use("/auth", require("./auth.routes"));
-router.use("/users", require("./user.routes"));
-router.use("/courses", require("./course.routes"));
-router.use("/lessons", require("./lesson.routes"));
-router.use("/enrollments", require("./enrollment.routes"));
+const authRoute = require("./auth.routes");
+const userRoute = require("./user.routes");
+const courseRoute = require("./course.routes");
+const lessonRoute = require("./lesson.routes");
+const enrollmentRoute = require("./enrollment.routes");
+
+router.use("/auth", authRoute);
+router.use("/users", userRoute);
+router.use("/courses", courseRoute);
+router.use("/lessons", lessonRoute);
+router.use("/enrollments", enrollmentRoute);
+
 module.exports = router;

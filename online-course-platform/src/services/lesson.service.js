@@ -1,7 +1,7 @@
 const ROLES = require("../constants/roles");
-const { Lesson, User, Course, Enrollment } = require("../models");
-const LESSON_ERRORS = require("../constants/errors/lesson.errors");
 const AppError = require("../utils/AppError");
+const { Lesson, Course, Enrollment } = require("../models");
+const LESSON_ERRORS = require("../constants/errors/lesson.errors");
 const COURSE_ERRORS = require("../constants/errors/course.errors");
 
 const showCourseLessons = async (id, user) => {
@@ -106,43 +106,71 @@ const createLesson = async (id, data, user) => {
   return newLesson;
 };
 
-// const updateLesson = async (id, data, user) => {
-//   const lesson = await Lesson.findByPk(id, {
-//     include: [{ model: Course, as: "course" }],
-//   });
+const updateLesson = async (id, data, user) => {
+  const lesson = await Lesson.findByPk(id, {
+    include: [{ model: Course, as: "course" }],
+  });
 
-//   if (lesson === null) {
-//     const { message, statusCode } = LESSON_ERRORS.NOT_FOUND;
-//     throw new AppError(message, statusCode);
-//   }
+  if (lesson === null) {
+    const { message, statusCode } = LESSON_ERRORS.NOT_FOUND;
+    throw new AppError(message, statusCode);
+  }
 
-//   if (lesson.course.instructorId !== user.id && user.role !== ROLES.ADMIN) {
-//     const {message, statusCode} = COURSE_ERRORS.NOT_OWNER;
-//     throw new AppError(message, statusCode);
-//   }
+  if (lesson.course.instructorId !== user.id && user.role !== ROLES.ADMIN) {
+    const { message, statusCode } = COURSE_ERRORS.NOT_OWNER;
+    throw new AppError(message, statusCode);
+  }
 
-//     const { title, content, videoUrl, duration, order } = data;
+  const { title, content, videoUrl, duration, order } = data;
 
-//     if (lesson.order !== order) {
+  if (lesson.order !== order && order !== undefined) {
+    const orderExists = await Lesson.findOne({
+      where: {
+        courseId: lesson.courseId,
+        order: order,
+      },
+    });
 
-//     }
-// };
+    if (orderExists !== null) {
+      const { message, statusCode } = LESSON_ERRORS.ORDER_EXISTS;
+      throw new AppError(message, statusCode);
+    }
+  }
+
+  const newLesson = {};
+  if (title !== undefined) newLesson.title = title;
+  if (content !== undefined) newLesson.content = content;
+  if (videoUrl !== undefined) newLesson.videoUrl = videoUrl;
+  if (duration !== undefined) newLesson.duration = duration;
+  if (order !== undefined) newLesson.order = order;
+
+  await lesson.update(newLesson);
+
+  return lesson;
+};
 
 const deleteLesson = async (id, user) => {
   const lesson = await Lesson.findByPk(id, {
     include: [{ model: Course, as: "course" }],
   });
-  
+
   if (lesson === null) {
-    const {message, statusCode} = LESSON_ERRORS.NOT_FOUND;
+    const { message, statusCode } = LESSON_ERRORS.NOT_FOUND;
     throw new AppError(message, statusCode);
   }
 
   if (lesson.course.instructorId !== user.id && user.role !== ROLES.ADMIN) {
-    const {message, statusCode} = COURSE_ERRORS.NOT_OWNER;
+    const { message, statusCode } = COURSE_ERRORS.NOT_OWNER;
     throw new AppError(message, statusCode);
   }
 
   await lesson.destroy();
-}
-module.exports = { showCourseLessons, showLesson, createLesson, updateLesson, deleteLesson };
+};
+
+module.exports = {
+  showCourseLessons,
+  showLesson,
+  createLesson,
+  updateLesson,
+  deleteLesson,
+};

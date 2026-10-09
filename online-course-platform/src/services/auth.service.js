@@ -1,9 +1,9 @@
 const bcrypt = require("bcrypt");
-const ROLES = require("../constants/roles");
 const { User } = require("../models");
+const ROLES = require("../constants/roles");
+const AppError = require("../utils/AppError");
 const { generateToken } = require("../utils/jwt");
 const USER_ERRORS = require("../constants/errors/user.errors");
-const AppError = require("../utils/AppError");
 const AUTH_ERRORS = require("../constants/errors/auth.errors");
 
 const register = async (data) => {

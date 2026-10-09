@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
+const ROLES = require('../constants/roles');
 const userController = require('../controllers/user.controller');
 const {authentication, authorization} = require('../middlewares/auth.middleware');
-const ROLES = require('../constants/roles');
 
 router.use(authentication, authorization(ROLES.ADMIN));
 

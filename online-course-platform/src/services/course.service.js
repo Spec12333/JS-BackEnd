@@ -1,7 +1,7 @@
 const ROLES = require("../constants/roles");
+const AppError = require("../utils/AppError");
 const { User, Course, Lesson } = require("../models");
 const COURSE_ERRORS = require("../constants/errors/course.errors");
-const AppError = require("../utils/AppError");
 
 const createCourse = async (user, data) => {
   const { title, description, category, level, price, isPublished } = data;
@@ -113,15 +113,15 @@ const updateCourse = async (id, data, user) => {
 
   const { title, description, category, level, price, isPublished } = data;
 
-  const fields = {};
-  if (title !== undefined) fields.title = title;
-  if (description !== undefined) fields.description = description;
-  if (category !== undefined) fields.category = category;
-  if (level !== undefined) fields.level = level;
-  if (price !== undefined) fields.price = price;
-  if (isPublished !== undefined) fields.isPublished = isPublished;
+  const newCourse = {};
+  if (title !== undefined) newCourse.title = title;
+  if (description !== undefined) newCourse.description = description;
+  if (category !== undefined) newCourse.category = category;
+  if (level !== undefined) newCourse.level = level;
+  if (price !== undefined) newCourse.price = price;
+  if (isPublished !== undefined) newCourse.isPublished = isPublished;
 
-  await course.update(fields);
+  await course.update(newCourse);
 
   return course;
 };
