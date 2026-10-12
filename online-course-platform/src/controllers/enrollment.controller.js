@@ -2,7 +2,7 @@ const enrollmentService = require("../services/enrollment.service");
 const asyncHandler = require("../utils/asyncHandler");
 
 const enrollCourse = asyncHandler(async (req, res) => {
-  const result = await enrollmentService.enrollCourse(req.user, req.body);
+  const result = await enrollmentService.enrollCourse(req.body, req.user);
   res.status(201).json({ success: true, data: result });
 });
 

@@ -41,13 +41,9 @@ const showUser = async (id) => {
 };
 
 const changeRole = async (id, role, user) => {
-  if (!Object.values(ROLES).includes(role)) {
-    const { message, statusCode } = USER_ERRORS.INVALID_ROLE;
-    throw new AppError(message, statusCode);
-  }
-
   if (Number(id) === user.id) {
-    throw new AppError("You cannot change your own role", 400);
+    const { message, statusCode } = USER_ERRORS.CANNOT_CHANGE_OWN_ROLE;
+    throw new AppError(message, statusCode);
   }
 
   const userExists = await User.findByPk(id);
@@ -71,7 +67,7 @@ const deleteUser = async (id, user) => {
   }
 
   if (Number(id) === user.id) {
-    const {message, statusCode} = USER_ERRORS.CANNOT_DELETE_SELF;
+    const { message, statusCode } = USER_ERRORS.CANNOT_DELETE_SELF;
     throw new AppError(message, statusCode);
   }
 

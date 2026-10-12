@@ -64,11 +64,6 @@ const ownEnrollments = async (user) => {
 };
 
 const updateProgress = async (enrollId, progress, user) => {
-  if (!Number.isInteger(progress) || progress < 0 || progress > 100) {
-    const { message, statusCode } = ENROLLMENT_ERRORS.INVALID_PROGRESS;
-    throw new AppError(message, statusCode);
-  }
-
   const enrollExists = await Enrollment.findByPk(enrollId);
 
   if (enrollExists === null) {
@@ -82,7 +77,8 @@ const updateProgress = async (enrollId, progress, user) => {
   }
 
   if (enrollExists.status === "cancelled") {
-    throw new AppError("The Enrollment is canceled", 400);
+    const { message, statusCode } = ENROLLMENT_ERRORS.CANCELLED;
+    throw new AppError(message, statusCode);
   }
 
   enrollExists.progress = progress;

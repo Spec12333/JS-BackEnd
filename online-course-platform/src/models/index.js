@@ -6,8 +6,8 @@ const Enrollment = require("./enrollment.model");
 User.hasMany(Course, { as: "courses", foreignKey: "instructorId" });
 Course.belongsTo(User, { as: "instructor", foreignKey: "instructorId" });
 
-Course.hasMany(Lesson, { as: "lessons", onDelete: "CASCADE" });
-Lesson.belongsTo(Course, { as: "course" });
+Course.hasMany(Lesson, { as: "lessons", foreignKey: "courseId", onDelete: "CASCADE" });
+Lesson.belongsTo(Course, { as: "course", foreignKey: "courseId" });
 
 User.belongsToMany(Course, {
   through: Enrollment,

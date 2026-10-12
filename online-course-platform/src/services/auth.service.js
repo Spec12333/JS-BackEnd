@@ -9,10 +9,6 @@ const AUTH_ERRORS = require("../constants/errors/auth.errors");
 const register = async (data) => {
   const { fullName, email, password } = data;
 
-  if (!password || password.length < 6) {
-    throw new AppError("Password must be at least 6 characters", 400);
-  }
-
   const existingUser = await User.findOne({
     where: {
       email,

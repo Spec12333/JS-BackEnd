@@ -64,6 +64,7 @@ const showAllCourses = async (filters = {}) => {
   }
 
   const courses = await Course.findAll({
+    where,
     include: [
       {
         model: User,
@@ -79,11 +80,16 @@ const showAllCourses = async (filters = {}) => {
     order: [["createdAt", "DESC"]],
   });
 
-  return courses;
+  return courses.map((course) => {
+    const plainCourse = course.toJSON();
+    plainCourse.lessonsCount = plainCourse.lessons.length;
+    delete plainCourse.lessons;
+    return plainCourse;
+  });
 };
 
 const ownCourses = async (user) => {
-  const courses = Course.findAll({
+  const courses = await Course.findAll({
     where: { instructorId: user.id },
     include: [
       {
@@ -95,7 +101,12 @@ const ownCourses = async (user) => {
     order: [["createdAt", "DESC"]],
   });
 
-  return courses;
+  return courses.map((course) => {
+    const plainCourse = course.toJSON();
+    plainCourse.lessonsCount = plainCourse.lessons.length;
+    delete plainCourse.lessons;
+    return plainCourse;
+  });
 };
 
 const updateCourse = async (id, data, user) => {
@@ -143,7 +154,7 @@ const deleteCourse = async (id, user) => {
 };
 
 const enrolledStudents = async (id, user) => {
-  const course = Course.findByPk(id);
+  const course = await Course.findByPk(id);
 
   if (course === null) {
     const { message, statusCode } = COURSE_ERRORS.NOT_FOUND;

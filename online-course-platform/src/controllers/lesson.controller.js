@@ -2,7 +2,7 @@ const lessonService = require("../services/lesson.service");
 const asyncHandler = require("../utils/asyncHandler");
 
 const showCourseLessons = asyncHandler(async (req, res) => {
-  const result = await lessonService.showCourseLessons(req.params.id, req.user);
+  const result = await lessonService.showCourseLessons(req.params.courseId, req.user);
   res.status(200).json({ success: true, data: result });
 });
 
@@ -13,7 +13,7 @@ const showLesson = asyncHandler(async (req, res) => {
 
 const createLesson = asyncHandler(async (req, res) => {
   const result = await lessonService.createLesson(
-    req.params.id,
+    req.params.courseId,
     req.body,
     req.user,
   );
@@ -21,7 +21,7 @@ const createLesson = asyncHandler(async (req, res) => {
 });
 
 const updateLesson = asyncHandler(async (req, res) => {
-    const result = await lessonService.updateLesson(req.parms.id, req.body, req.user);
+    const result = await lessonService.updateLesson(req.params.id, req.body, req.user);
     res.status(200).json({success : true, data : result});
 });
 

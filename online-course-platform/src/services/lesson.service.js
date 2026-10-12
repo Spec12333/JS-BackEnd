@@ -38,7 +38,7 @@ const showCourseLessons = async (id, user) => {
 };
 
 const showLesson = async (id, user) => {
-  const lesson = Lesson.findByPk(id, {
+  const lesson = await Lesson.findByPk(id, {
     include: [{ model: Course, as: "course" }],
   });
 
@@ -50,7 +50,7 @@ const showLesson = async (id, user) => {
   const enrollment = await Enrollment.findOne({
     where: {
       userId: user.id,
-      courseId: id,
+      courseId: lesson.courseId,
       status: ["active", "completed"],
     },
   });

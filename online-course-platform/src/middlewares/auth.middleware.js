@@ -53,4 +53,14 @@ const authorization = (...allowedRoles) => {
   };
 };
 
-module.exports = { authentication, authorization };
+const optionalAuth = async (req, res, next) => {
+  const header = req.headers.authorization;
+  if (!header || !header.startsWith("Bearer ")) return next();
+  try {
+    const payload = verifyToken(header.split(" ")[1]);
+    req.user = await User.findByPk(payload.id);
+  } catch {}
+  next();
+};
+
+module.exports = { authentication, authorization, optionalAuth };
