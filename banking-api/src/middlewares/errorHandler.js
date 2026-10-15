@@ -1,5 +1,13 @@
 const AppError = require("../utils/AppError");
 
+const PG_ERRORS = {
+  "22003": [400, "Numeric value is out of range"],
+  "22P02": [400, "Invalid value format"],
+  "23514": [409, "Operation violates a database constraint"],
+  "40001": [409, "Concurrent update conflict, please retry"],
+  "40P01": [409, "Concurrent update conflict, please retry"],
+};
+
 const notFoundHandler = (req, res, next) => {
   next(new AppError("Route not found", 404));
 };
@@ -26,6 +34,8 @@ const errorHandler = (err, req, res, next) => {
   } else if (err.name === "SequelizeForeignKeyConstraintError") {
     statusCode = 400;
     message = "Related resource does not exist";
+  } else if (err.name === "SequelizeDatabaseError" && PG_ERRORS[err.parent?.code]) {
+    [statusCode, message] = PG_ERRORS[err.parent.code];
   }
 
   if (statusCode === 500) {

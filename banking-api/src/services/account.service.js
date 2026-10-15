@@ -1,4 +1,5 @@
-const { Account, Customer } = require("../models");
+const { sequelize } = require("../config/database");
+const { Account, Customer, Transaction, AuditLog } = require("../models");
 const AppError = require("../utils/AppError");
 
 const createAccount = async (body = {}) => {
@@ -62,8 +63,80 @@ const changeAccountStatus = async (id, status) => {
   return account.update({ status });
 };
 
-// const accountDeposit = async (id, body) => {
+const accountDeposit = async (id, { amount, reference, note }) => {
+  return sequelize.transaction(async (t) => {
+    const account = await Account.findByPk(id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
 
-// }
+    if (account === null) {
+      throw new AppError(`Account ${id} is not found`, 404);
+    }
 
-module.exports = { createAccount, accountData, changeAccountStatus, /*accountDeposit*/ };
+    if (account.status !== "active") {
+      throw new AppError(`Account is ${account.status}`, 409);
+    }
+
+    await account.increment("balance", { by: amount, transaction: t });
+
+    const transaction = await Transaction.create(
+      { type: "deposit", to_account_id: id, amount, reference, note },
+      { transaction: t },
+    );
+
+    await AuditLog.create(
+      { action : "deposit", meta : {accountId : id, amount, reference}},
+      { transaction : t}
+    );
+
+    await account.reload({ transaction: t });
+
+    return { transaction, account };
+  });
+};
+
+const accountWithdraw = async (id, { amount, reference, note }) => {
+  return sequelize.transaction(async (t) => {
+    const account = await Account.findByPk(id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    if (account === null) {
+      throw new AppError(`Account ${id}, is not found`, 404);
+    }
+
+    if (account.status !== "active") {
+      throw new AppError(`Account is ${account.status}`, 409);
+    }
+
+    if (BigInt(account.getDataValue("balance")) < BigInt(amount)) {
+      throw new AppError("Insufficient funds", 409);
+    }
+
+    await account.decrement("balance", { by: amount, transaction: t });
+
+    const transaction = await Transaction.create(
+      { type: "withdraw", from_account_id: id, amount, reference, note },
+      { transaction: t },
+    );
+
+    await AuditLog.create(
+      { action: "withdraw", meta: { accountId: id, amount, reference } },
+      { transaction: t },
+    );
+
+    await account.reload({ transaction: t });
+
+    return { transaction, account };
+  });
+};
+
+module.exports = {
+  createAccount,
+  accountData,
+  changeAccountStatus,
+  accountDeposit,
+  accountWithdraw,
+};

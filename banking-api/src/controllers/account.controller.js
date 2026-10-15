@@ -12,15 +12,22 @@ const accountData = asyncHandler(async (req, res) => {
 });
 
 const accountStatusChange = asyncHandler(async (req, res) => {
-  const result = await accountService.changeAccountStatus(req.params.id, req.body.status);
+  const result = await accountService.changeAccountStatus(
+    req.params.id,
+    req.body.status,
+  );
   res.status(200).json({ success: true, data: result });
 });
 
 const accountDeposit = asyncHandler(async (req, res) => {
-    const result = await accountService
+  const result = await accountService.accountDeposit(req.params.id, req.body);
+  res.status(201).json({ success: true, data: result });
 });
 
-const accountWithdraw = asyncHandler(async (req, res) => {});
+const accountWithdraw = asyncHandler(async (req, res) => {
+  const result = await accountService.accountWithdraw(req.params.id, req.body);
+  res.status(201).json({ success: true, data: result });
+});
 
 module.exports = {
   createAccount,
